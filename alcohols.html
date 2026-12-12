@@ -18,12 +18,15 @@
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="index.html"><b>Austin Ellis</b><span>ORNL research</span></a>
-    <nav class="nav" aria-label="Sections">
+    <button type="button" class="menu" aria-expanded="false" aria-controls="navigation">Menu</button>
+    <nav class="nav" id="navigation" aria-label="Sections">
       <a href="index.html">Overview</a>
-      <a href="benchmark.html">MLIP benchmark</a>
+      <a href="solutions.html">Solutions</a>
+      <a href="sodium.html">Na + ACN</a>
       <a href="high-pressure.html">High pressure</a>
-      <a href="alcohols.html" aria-current="page">Alcohol reactions</a>
+      <a href="alcohols.html" aria-current="page">Alcohols</a>
       <a href="metals.html">Alkali metals</a>
+      <a href="benchmark.html">Benchmark</a>
       <a href="methods.html">Methods</a>
     </nav>
   </div>
@@ -33,7 +36,7 @@
   <section class="hero compact">
     <p class="kicker">Alcohol reactions</p>
     <h1>Automated reaction search for acetonitrile in alcohols</h1>
-    <p class="lede">In alcohols, acetonitrile can trimerize to 2,4,6-trimethyl-1,3,5-triazine and react further to 4-amino-2,6-dimethylpyrimidine. Unbiased semiempirical dynamics did not reach these products, so we used AutoMeKin to search the reaction network of four acetonitrile and four alcohol molecules and connected the full route step by step for methanol, ethanol and isopropanol.</p>
+    <p class="lede">How might acetonitrile form a ring in the presence of an alcohol? We used AutoMeKin to search gas-phase clusters of four acetonitrile and four alcohol molecules. For methanol, ethanol and isopropanol, we found a route through 2,4,6-trimethyl-1,3,5-triazine to 4-amino-2,6-dimethylpyrimidine. A separate <a href="solutions.html">study of the liquid</a> examines how these molecules pack before reaction.</p>
     <div class="tags"><span class="tag wip">Exploratory · semiempirical PM7 energies</span><span class="tag">15 steps connected by TS optimization and IRC for each alcohol</span></div>
   </section>
 
@@ -49,7 +52,7 @@
         <p class="eyebrow">The route</p>
         <h2>From imidates to the triazine and the aminopyrimidine</h2>
         <p>The route begins when the alcohol adds across the C≡N bond to give an alkyl acetimidate. Imidates then condense to an iminoether dimer and an open linear trimer. Ring closure is nearly barrierless at 2–3 kcal/mol, and loss of the alcohol, at 35–36 kcal/mol, gives the triazine.</p>
-        <p>From the triazine, an imidate adds to the ring, the ring opens, and a hydrogen transfer followed by C–C closure forms the aminopyrimidine while returning acetonitrile and the alcohol. Because the alcohol is regenerated, it acts as a promoter. The hardest step is the hydrogen transfer before C–C closure, at about 61 kcal/mol, and with all molecules separated the reaction of three acetonitrile molecules to the aminopyrimidine releases 40.6 kcal/mol for each of the three alcohols.</p>
+        <p>From the triazine, an imidate adds to the ring, the ring opens, and a hydrogen transfer followed by C–C closure forms the aminopyrimidine and regenerates acetonitrile and the alcohol. Whether the alcohol increases the rate in solution remains open. The hardest step is the hydrogen transfer before C–C closure, at about 61 kcal/mol, and with all molecules separated the reaction of three acetonitrile molecules to the aminopyrimidine releases 40.6 kcal/mol for each of the three alcohols.</p>
       </div>
       <div class="callout">These are PM7 energies of gas-phase clusters, stitched step by step without zero-point or solvent corrections. Every step is connected by TS optimization and IRC, but the energies remain provisional until they are refined with DFT. Unbiased PM7 dynamics over about 170,000 frames formed no imidate, and the route was therefore built from directed searches.</div>
     </div>
@@ -73,7 +76,7 @@
 
 <footer class="site-footer">
   <div class="bar">
-    <p class="footer-note">This site is an experimental living project, written in the spirit of a living manuscript. It presents ongoing work and manuscripts in preparation and is updated periodically, so sections will be added and revised as the research develops. Building and maintaining a coded archive of this kind once took considerable effort, but recent AI tools have reduced that effort substantially. Results can therefore be shared with the team, and possibly with other interested groups, in a clean and interactive form while the research is still under way.</p>
+    <p class="footer-note">Research in progress · December 2026</p>
     <div><b>Austin Ellis</b> · Research student intern, Center for Nanophase Materials Sciences, Oak Ridge National Laboratory</div>
     <div><a href="https://github.com/Austin243">GitHub</a></div>
   </div>

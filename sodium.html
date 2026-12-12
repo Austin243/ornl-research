@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acetonitrile on sodium · Austin Ellis · ORNL research</title>
+<meta name="description" content="Compare upright and flat dimers on sodium, their predicted populations after 24 hours and reactions of sodium cyanomethyl away from the metal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="assets/data/sodium.js" defer></script>
+<script src="assets/js/comparisons.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="index.html"><b>Austin Ellis</b><span>ORNL research</span></a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="navigation">Menu</button>
+    <nav class="nav" id="navigation" aria-label="Sections">
+      <a href="index.html">Overview</a>
+      <a href="solutions.html">Solutions</a>
+      <a href="sodium.html" aria-current="page">Na + ACN</a>
+      <a href="high-pressure.html">High pressure</a>
+      <a href="alcohols.html">Alcohols</a>
+      <a href="metals.html">Alkali metals</a>
+      <a href="benchmark.html">Benchmark</a>
+      <a href="methods.html">Methods</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero compact topic">
+    <p class="kicker"><a href="metals.html#na">Alkali metals</a> &nbsp; / &nbsp; Sodium</p>
+    <h1>Why can an open dimer persist on sodium?</h1>
+    <p class="lede">When two acetonitrile molecules join on Na(100), the resulting dimer can stand upright or lie flat. In the flat geometry, both nitrogen atoms bind close to the metal. The change in how the dimer sits on the surface can determine whether the reaction continues toward a ring.</p>
+  </section>
+
+  <section class="block">
+    <div class="pair-view">
+      <figure><div><img src="assets/img/na-upright.png" alt="Open dimer standing upright on the top layer of sodium with one nitrogen well above the surface."></div>
+        <figcaption><b>Upright dimer</b> · Reference site<br>The nearest sodium atoms lie 2.51 and 4.98 Å from the two nitrogens.</figcaption>
+      </figure>
+      <figure><div><img src="assets/img/na-flat.png" alt="Open dimer lying flat with both nitrogen atoms close to sodium."></div>
+        <figcaption><b>Flat dimer</b> · Alternate site<br>Both nitrogens approach sodium, at 2.52 and 2.55 Å.</figcaption>
+      </figure>
+    </div>
+    <p class="caption">Calculated structures of the open dimer in a two-layer acetonitrile film. Only the dimer and local surface atoms are shown. Nitrogen is blue, carbon dark gray, hydrogen white and sodium violet. Both VESTA views use the same scale.</p>
+    <div class="two-col even mt-l">
+      <div class="prose">
+        <h2>How the flat dimer becomes trapped</h2>
+        <p>The flat configuration lies 10.7 kcal/mol below the upright one on a common RPBE-D3 energy scale. A neighboring acetonitrile can transfer a proton to the flat dimer over a local barrier of 5.5 kcal/mol, stabilizing it further.</p>
+      </div>
+      <div class="prose">
+        <h2>What it takes to close the ring</h2>
+        <p>On the path we found, the dimer must lift away from the metal, take up a third molecule and then close the ring. The ring-closing saddle lies 24.8 kcal/mol above the protonated flat dimer. That energy difference spans several steps.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block reveal">
+    <div class="two-col even">
+      <div class="prose">
+        <p class="eyebrow">Surface kinetics · Model comparison</p>
+        <h2>One additional site changes the prediction</h2>
+        <p>At 298 K, the reference network puts almost the entire film in the pyrimidine ring family after 24 hours. When a second site competes for the first hydrogen transfer, about 93% of the calculated population remains in open dimers. Most of those dimers carry the extra proton.</p>
+        <p>At <b>323 K</b>, the competing-site model still predicts 91.43% open dimer. If we let the second site use two reactions from the reference site after the ring closes, only 0.74% remains open. Whether those steps occur at the second site is the key uncertainty.</p>
+        <p><b>These are calculated surface populations.</b> The ring family includes the surface-bound amide. Its abundance cannot be read as the yield of neutral 4-amino-2,6-dimethylpyrimidine (AMP) after the material is dissolved.</p>
+      </div>
+      <div class="plate" id="sodium-demo">
+        <p class="plot-title">Predicted film composition after 24 hours</p>
+        <div class="temp-line"><label for="temperature">Temperature</label><output for="temperature" id="temp-out">298 K</output></div>
+        <input type="range" min="193" max="423" step="1" value="298" id="temperature">
+        <div class="temps" role="group" aria-label="Select temperature">
+          <button type="button">193</button><button type="button">233</button><button type="button">298</button><button type="button">323</button><button type="button">373</button><button type="button">423</button>
+        </div>
+        <div class="category-key"><span>Open dimer</span><span>Ring family</span><span>Salt</span><span>Other</span></div>
+        <div id="population" aria-live="polite"></div>
+        <noscript>At 298 K, the model gives 0.012% open dimer for the reference site, 92.87% with a competing flat site and 78.59% with two additional steps assumed.</noscript>
+        <p class="plot-note">All three calculations start with intact acetonitrile. Select 323 K to see how much the two assumed reactions change the outcome.</p>
+      </div>
+    </div>
+    <details class="readout"><summary>Site abundance, energy references and uncertainty</summary>
+      <p>The master equation uses reversible reactions on a rigid terrace with one competing site per reference site. We do not know their abundance on a real surface. The two zero-point-corrected entry barriers differ by about 1.5 kcal/mol after setting a negative value to zero. That small difference strongly influences which site reacts first.</p>
+      <p>The energy comparison above uses DFT single points on one common scale. The kinetic model sums local reaction energies and gives a corresponding rise of 25.2 kcal/mol. Most alternate-site steps lack individual zero-point corrections. The third network borrows two reference-site steps as a sensitivity test.</p>
+    </details>
+  </section>
+
+  <section class="block reveal" id="hydrogen">
+    <div class="two-col even">
+      <div class="prose">
+        <p class="eyebrow">A competing surface route</p>
+        <h2>Hydrogen can leave as H₂</h2>
+        <p>A methyl group can transfer hydrogen to the metal. A second transfer then releases molecular hydrogen. The two local barriers on Na(100) are 18.31 and 9.07 kcal/mol, calculated with RPBE-D3 at the UMA geometries. Each is measured from the reactant of that step.</p>
+        <a class="more" href="metals.html#na">Return to the sodium pathway map →</a>
+      </div>
+      <div class="prose">
+        <p class="eyebrow">Product identification</p>
+        <h2>What survives in solution?</h2>
+        <p>A surface-bound dimer can change its protonation and sodium coordination when dissolved. For two geometric isomers of the neutral dimer in acetonitrile, the calculated Raman frequencies of the nitrile stretch differ by only about 1 cm⁻¹. That splitting is too small to explain the observed pair of bands on its own. NMR measurements of which atoms are connected can help distinguish candidate structures.</p>
+      </div>
+    </div>
+  </section>
+  <section class="block reveal">
+    <p class="eyebrow">Sodium cyanomethyl · NaCH₂CN</p>
+    <h2>How does the reaction change away from the metal?</h2>
+    <div class="two-col even mt-m">
+      <div class="prose">
+        <h3>Salt in excess acetonitrile</h3>
+        <p>We calculated paths for three NaCH₂CN units in 61 acetonitrile molecules with UMA-M-1.1 (OMol). At 0.1 MPa, the aligned open trimer closes over a calculated barrier of 1.4 kcal/mol. At 1.0 GPa the lower-enthalpy trimer points the N–H group away from the reactive alignment. Reorienting it costs 31.9 kcal/mol on the path we found. Closing from the aligned structure then costs 6.8 kcal/mol. These static paths leave the relative rates of ring and chain formation open.</p>
+      </div>
+      <div class="prose">
+        <h3>Dry salt under compression</h3>
+        <p>In a fixed crystal cell near 6.5 GPa, direct C–N coupling between anions costs 55.7 kcal/mol. Transferring a proton first costs 24.8 kcal/mol and creates acetonitrile beside a doubly charged anion. The next C–C bond forms over a local barrier of 1.7 kcal/mol. These PBE-D3 single points describe a candidate route in one crystal packing.</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="next" aria-label="More">
+    <a href="solutions.html"><span>Previous</span>← Solutions</a>
+    <a class="right" href="high-pressure.html"><span>Next</span>High pressure →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="bar">
+    <p class="footer-note">Research in progress · December 2026</p>
+    <div><b>Austin Ellis</b> · Research student intern, Center for Nanophase Materials Sciences, Oak Ridge National Laboratory</div>
+    <div><a href="https://github.com/Austin243">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>

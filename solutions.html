@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solution structure · Austin Ellis · ORNL research</title>
+<meta name="description" content="How hydroxyl orientations, isotope substitutions and molecular packing affect simulated neutron pair distributions in acetonitrile and alcohol mixtures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="assets/data/liquid.js" defer></script>
+<script src="assets/js/comparisons.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="index.html"><b>Austin Ellis</b><span>ORNL research</span></a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="navigation">Menu</button>
+    <nav class="nav" id="navigation" aria-label="Sections">
+      <a href="index.html">Overview</a>
+      <a href="solutions.html" aria-current="page">Solutions</a>
+      <a href="sodium.html">Na + ACN</a>
+      <a href="high-pressure.html">High pressure</a>
+      <a href="alcohols.html">Alcohols</a>
+      <a href="metals.html">Alkali metals</a>
+      <a href="benchmark.html">Benchmark</a>
+      <a href="methods.html">Methods</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero compact topic">
+    <p class="kicker">Solution structure · Neutron scattering</p>
+    <h1>What can a neutron peak tell us about a solution?</h1>
+    <p class="lede">In a mixture of acetonitrile and methanol, two models with very different hydrogen-bond networks produce a peak at 4.44 Å. We can test what that peak tells us by changing which way the methanol molecules point.</p>
+  </section>
+
+  <section class="block experiment">
+    <div class="two-col even">
+      <div class="prose">
+        <p class="eyebrow">Acetonitrile and methanol</p>
+        <h2>Changing the hydrogen bonds while keeping the packing fixed</h2>
+        <p>A neutron pair distribution combines distances between many kinds of atoms. In a model of fully deuterated acetonitrile and methanol fitted to data from <a href="https://neutrons.ornl.gov/nomad">NOMAD at the Spallation Neutron Source</a>, the main peak between 3.50 and 4.90 Å falls at 4.44 Å. Which molecular arrangements produce it?</p>
+        <p>We held the carbon, nitrogen and oxygen atoms fixed and rotated selected methanol molecules by +120° or −120° about their C–O bonds. This changes where the hydroxyl group points. In one model 36 hydroxyl groups meet our geometric test for a hydrogen bond. In another, 94 do. Both give the same peak position.</p>
+        <p>Try changing the orientation, then replace deuterium with hydrogen on the acetonitrile methyl group. The atoms stay in place while their contributions to neutron scattering change.</p>
+      </div>
+      <div class="plate" id="liquid-demo">
+        <p class="plot-title">Simulated neutron pair distribution</p>
+        <div class="pickers">
+          <div><span>Hydroxyl contacts</span>
+            <div class="chips" role="group" aria-label="Hydroxyl contact model">
+              <button class="chip" type="button" data-case="fewer" aria-pressed="false">Fewer</button>
+              <button class="chip" type="button" data-case="original" aria-pressed="false">Original</button>
+              <button class="chip" type="button" data-case="more" aria-pressed="true">More</button>
+            </div>
+          </div>
+          <div><span>Acetonitrile</span>
+            <div class="chips" role="group" aria-label="Acetonitrile isotopes">
+              <button class="chip" type="button" data-iso="D" aria-pressed="true">CD₃CN</button>
+              <button class="chip" type="button" data-iso="H" aria-pressed="false">CH₃CN</button>
+            </div>
+          </div>
+        </div>
+        <div class="metrics" aria-live="polite">
+          <div><b id="donors">94</b>donors out of 659</div>
+          <div><b id="maximum">4.44 Å</b>peak position</div>
+        </div>
+        <svg id="liquid-graph" role="img" aria-label="Simulated pair distribution for the selected geometry and the original model"></svg>
+        <div class="curve-key"><span>Selected model</span><span>Original model</span></div>
+        <p class="plot-note" id="liquid-note"></p>
+        <noscript>The fully deuterated peak moves from 4.46 Å with zero qualifying donors to 4.44 Å with either 36 or 94 donors.</noscript>
+      </div>
+    </div>
+    <details class="readout"><summary>What counts as a hydrogen bond?</summary>
+      <p>The reverse Monte Carlo model contains 341 acetonitrile and 659 methanol molecules. Each methanol O–D group can donate to a nitrile nitrogen or another methanol oxygen. We count the nearest qualifying acceptor A when O···A ≤ 3.5 Å, D···A &lt; 2.7 Å and O–D···A ≥ 150°.</p>
+      <p>All three curves are calculations. Methanol remains CD₃OD. The plotted quantity is the neutron-weighted pair distribution minus one, sampled every 0.02 Å with Gaussian smoothing of 0.055 Å. The rotations respect minimum intermolecular distances. They were chosen to change contact counts, without energy minimization or thermal sampling. The counts describe constructed configurations and cannot give equilibrium populations.</p>
+    </details>
+  </section>
+
+  <section class="block reveal">
+    <div class="two-col even">
+      <div class="prose">
+        <p class="eyebrow">A second test</p>
+        <h2>What changes when we substitute hydrogen?</h2>
+        <p>For CH₃CN in CD₃OD, all three models put the peak at 4.20 Å. This prediction misses the measured peak, even though the original structure was fitted to the fully deuterated sample. Turning the hydroxyl groups alone does little to fix the mismatch.</p>
+        <p>We are also testing whether changing the isotope on the methanol hydroxyl group would reveal contacts that the acetonitrile substitution misses. In this rotation test the hydroxyl substitution makes the calculated difference about three times more sensitive to the change in contacts. The advantage nearly disappears around 4 Å when we compare two models that also differ in density and packing.</p>
+      </div>
+      <div class="prose">
+        <p class="eyebrow">Short-range order</p>
+        <h2>Nearest neighbors tend to point in opposite directions</h2>
+        <p>Which way do the neighboring nitrile groups point? In early simulations at 300 K, we selected pairs with nitrile carbons no more than 4 Å apart. About 54–56% have C→N axes at least 120° apart. Randomly reassigning the orientations gives about 25%. The preference weakens beyond 4 Å.</p>
+        <p class="note">Preliminary comparison of neat acetonitrile and two methanol mixtures over 1–13 ps, before the planned equilibration period ended. This local alignment does not establish persistent domains.</p>
+      </div>
+    </div>
+    <details class="readout"><summary>What changes when a third molecule joins?</summary>
+      <p>We looked for short hydrogen-bonded chains in which one methanol donates to another, which in turn donates to acetonitrile. We kept the acetonitrile–methanol pair fixed and compared two choices for the third molecule, the incoming donor and a different nearby methanol.</p>
+      <p>The three-body energy measures what remains after subtracting the pair interactions. In 21 selected comparisons, the D4rev model favored the chain in all 21 and PBE0 in 19. The average differences were −0.80 and −0.92 kcal/mol, respectively.</p>
+      <p>These frozen configurations contain 12 distinct acetonitrile–methanol pairs, with some pairs sampled more than once. They show how a third molecule can stabilize a local arrangement. Its frequency in the liquid and its contribution to the neutron peak are separate questions.</p>
+    </details>
+  </section>
+
+  <section class="block reveal">
+    <div class="two-col even">
+      <div class="prose">
+        <p class="eyebrow">Methanol and isopropanol</p>
+        <h2>How tightly can two molecules pack?</h2>
+        <p>In separate simulations at 293.15 K, we looked for pairs of acetonitrile molecules surrounded by alcohol. With 75% alcohol by volume before mixing, the enclosed pairs averaged 3.92 Å apart in methanol and 4.17 Å in isopropanol, measured between their centers of mass.</p>
+        <p>When we randomly reassigned the neighboring solvent labels, the averages were still 3.94 and 4.18 Å. The two mixtures have different mole fractions, and shorter pairs fit more easily inside the surrounding shell. Establishing how local packing contributes to the bulk volume change remains an open question.</p>
+        <a class="more" href="alcohols.html">Explore the alcohol-assisted reactions →</a>
+      </div>
+      <figure>
+        <div class="figure"><img class="zoomable" src="assets/img/acn-pairs.png" alt="VESTA views of two neighboring acetonitrile molecules surrounded by methanol or isopropanol. The illustrated center distances are 3.93 and 4.21 angstroms."></div>
+        <figcaption>Two individual configurations from liquid simulations. The distances printed on the images refer to these examples. The averages use three independent runs per mixture. We counted a pair as enclosed when both centers lay inside the convex hull of the alcohols among the 12 neighbors nearest its midpoint.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <nav class="next" aria-label="More">
+    <a href="index.html"><span>Previous</span>← Overview</a>
+    <a class="right" href="sodium.html"><span>Next</span>Na + ACN →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="bar">
+    <p class="footer-note">Research in progress · December 2026</p>
+    <div><b>Austin Ellis</b> · Research student intern, Center for Nanophase Materials Sciences, Oak Ridge National Laboratory</div>
+    <div><a href="https://github.com/Austin243">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>

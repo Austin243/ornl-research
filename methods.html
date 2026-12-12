@@ -16,12 +16,15 @@
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="index.html"><b>Austin Ellis</b><span>ORNL research</span></a>
-    <nav class="nav" aria-label="Sections">
+    <button type="button" class="menu" aria-expanded="false" aria-controls="navigation">Menu</button>
+    <nav class="nav" id="navigation" aria-label="Sections">
       <a href="index.html">Overview</a>
-      <a href="benchmark.html">MLIP benchmark</a>
+      <a href="solutions.html">Solutions</a>
+      <a href="sodium.html">Na + ACN</a>
       <a href="high-pressure.html">High pressure</a>
-      <a href="alcohols.html">Alcohol reactions</a>
+      <a href="alcohols.html">Alcohols</a>
       <a href="metals.html">Alkali metals</a>
+      <a href="benchmark.html">Benchmark</a>
       <a href="methods.html" aria-current="page">Methods</a>
     </nav>
   </div>
@@ -31,7 +34,7 @@
   <section class="hero compact">
     <p class="kicker">Methods and tools</p>
     <h1>Finding and checking reaction paths</h1>
-    <p class="lede">The same workflow underlies every study. Machine-learned potentials allow reactions to occur in molecular dynamics, automated refinement turns each event into a transition state, and DFT checks the barriers before they enter kinetic models or comparisons with experiment.</p>
+    <p class="lede">We use reactive molecular dynamics to discover candidate paths, density functional theory (DFT) to check barriers and kinetics to predict how surface populations evolve. Two other questions call for different tools. AutoMeKin explores reactions in small clusters, and neutron pair distributions test how molecules pack in a liquid.</p>
   </section>
 
   <section class="block reveal" id="reactionflow">
@@ -45,7 +48,8 @@
     <figure class="figure flush"><img class="zoomable" src="assets/img/reactionflow-overview.webp" alt="ReactionFlow overview with molecular dynamics, bond-change detection and path refinement, and rare events with EON" loading="lazy"></figure>
     <div class="two-col mt-l">
       <div class="prose">
-        <p>ReactionFlow is a Python package I developed to find reactions in atomistic trajectories. It runs MLIP molecular dynamics in the NVT or NPT ensemble and monitors the bond network as the trajectory proceeds. When a bond change persists, ReactionFlow saves an exact checkpoint, refines the path with NEB or climbing-image NEB, using a variable cell at pressure, checks the saddle, and resumes the same trajectory. An EON mode follows rare events with adaptive kinetic Monte Carlo.</p>
+        <p>I developed ReactionFlow to find reactions in atomistic trajectories. It monitors bonds during molecular dynamics and saves the state when a change persists. We can then refine the path with the nudged elastic band (NEB) method and check the transition state. An EON mode follows rare events with adaptive kinetic Monte Carlo.</p>
+        <p><a href="https://github.com/Austin243/ReactionFlow/releases/tag/v0.2.0">Version 0.2.0</a> also works with saved trajectories. We can scan for events, refine a band, check a saddle and export selected frames to ElecTrace for electronic structure analysis.</p>
       </div>
       <div class="stepper" data-stepper>
         <div class="chips" role="tablist" aria-label="ReactionFlow stages">
@@ -55,11 +59,11 @@
           <button class="chip" type="button" data-step="3" aria-pressed="false">4 · Check</button>
           <button class="chip" type="button" data-step="4" aria-pressed="false">5 · Resume</button>
         </div>
-        <div class="step-text" data-text="0">Dynamics run in the NVT or NPT ensemble with any ASE calculator, including ten built-in MLIP families, at the temperature or pressure needed to reach reactions on nanosecond time scales.</div>
-        <div class="step-text" data-text="1" hidden>A bond counts as formed below 1.15 times and as broken above 1.30 times the sum of the covalent radii, and the change must persist for three observations.</div>
-        <div class="step-text" data-text="2" hidden>An exact checkpoint is saved, and the path between the states before and after the event is refined with NEB and climbing-image NEB, using solid-state NEB at pressure.</div>
-        <div class="step-text" data-text="3" hidden>The saddle must have one negative Hessian mode, and small displacements along that mode must relax into the two states it connects. Only then is the barrier recorded.</div>
-        <div class="step-text" data-text="4" hidden>The trajectory restarts exactly where it stopped, so the dynamics continue as if uninterrupted and the next event is handled in the same way.</div>
+        <div class="step-text" data-text="0">Run constant-volume or constant-pressure dynamics with an ASE calculator. A saved trajectory can also be scanned after the simulation.</div>
+        <div class="step-text" data-text="1" hidden>Track changes in the bond network. Separate distances for bond formation and breaking, together with a persistence check, filter out brief fluctuations.</div>
+        <div class="step-text" data-text="2" hidden>Save a checkpoint and refine the path between the structures on either side of the event. A solid-state NEB can include changes in the cell at pressure.</div>
+        <div class="step-text" data-text="3" hidden>Check for one negative Hessian mode and relax small displacements along it in both directions to identify the connected minima.</div>
+        <div class="step-text" data-text="4" hidden>Resume dynamics from the checkpoint. Exact continuation depends on the calculator. A stateful calculator can retain information beyond the saved trajectory state.</div>
       </div>
     </div>
     <div class="tags"><span class="tag">BSD-3 license</span><span class="tag">ASE, NumPy and NetworkX core</span><span class="tag">NERSC Perlmutter</span><span class="tag">OLCF Frontier</span><span class="tag">EON adaptive KMC</span></div>
@@ -70,12 +74,12 @@
       <div class="panel">
         <p class="eyebrow">Accuracy</p>
         <h3>DFT single points along MLIP paths</h3>
-        <p class="note mt-s">Barriers are recomputed with DFT in VASP at the MLIP saddle and reactant geometries. On the alkali-metal films, DFT and UMA barriers differ by 1.4–1.9 kcal/mol on average. For the compressed crystal, PBE-D3 points along 24 bands agree with the fine-tuned potential to an RMSE of 0.10 eV.</p>
+        <p class="note mt-s">For <a href="high-pressure.html">compressed acetonitrile</a>, we compared fine-tuned UMA barriers with PBE-D3 energies along 313 paths. The mean absolute difference was 0.076 eV and the root mean square difference was 0.116 eV. We refined four saddles with DFT at fixed cell dimensions.</p>
       </div>
       <div class="panel">
-        <p class="eyebrow">In development</p>
-        <h3>Kinetic Monte Carlo</h3>
-        <p class="note mt-s">The checked barriers feed a kinetic Monte Carlo model, still in development, that predicts which products form and in what proportions under the experimental conditions.</p>
+        <p class="eyebrow">Surface kinetics</p>
+        <h3>Which intermediates persist?</h3>
+        <p class="note mt-s">We solve a continuous-time master equation for <a href="sodium.html">acetonitrile on sodium</a> over 24 hours. We compare three reaction networks for a specified ratio of surface sites. The resulting populations depend strongly on which reactions the network includes.</p>
       </div>
       <div class="panel">
         <p class="eyebrow">Ongoing</p>
@@ -84,22 +88,22 @@
       </div>
       <div class="panel">
         <p class="eyebrow">Spallation Neutron Source</p>
-        <h3>Fine-tuning against neutron spectra</h3>
-        <p class="note mt-s">With the Spallation Neutron Source, we generated DFT training data for crystalline acetonitrile in the α and β phases, comprising 160 single points on phonon thermal snapshots from 5 to 300 K. These data will be used to fine-tune an MLIP against VISION inelastic neutron spectra and Raman data, and higher-pressure measurements will follow.</p>
+        <h3>Two neutron experiments</h3>
+        <p class="note mt-s">NOMAD measures total scattering, which we use to test <a href="solutions.html">liquid structures</a>. VISION measures inelastic scattering from molecular motions. For crystalline α- and β-acetonitrile, our training set includes 160 DFT single points on thermal phonon snapshots from 5 to 300 K.</p>
       </div>
     </div>
   </section>
 
 
   <nav class="next" aria-label="More">
-    <a href="metals.html"><span>Previous</span>← Alkali metals</a>
+    <a href="benchmark.html"><span>Previous</span>← Benchmark</a>
     <a class="right" href="index.html"><span>Back to</span>Overview →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
   <div class="bar">
-    <p class="footer-note">This site is an experimental living project, written in the spirit of a living manuscript. It presents ongoing work and manuscripts in preparation and is updated periodically, so sections will be added and revised as the research develops. Building and maintaining a coded archive of this kind once took considerable effort, but recent AI tools have reduced that effort substantially. Results can therefore be shared with the team, and possibly with other interested groups, in a clean and interactive form while the research is still under way.</p>
+    <p class="footer-note">Research in progress · December 2026</p>
     <div><b>Austin Ellis</b> · Research student intern, Center for Nanophase Materials Sciences, Oak Ridge National Laboratory</div>
     <div><a href="https://github.com/Austin243">GitHub</a></div>
   </div>

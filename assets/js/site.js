@@ -614,6 +614,14 @@
   }
 
   /* ---------------- metals: one route at a time ---------------- */
+  // The Na hydride follow-up supplies local barriers only. Keep it off the original UMA energy axis.
+  function displayRoute(metal, route) {
+    if (metal !== 'na' || route.id !== 'h2' || route.steps.length) return route;
+    return { ...route, status: 'complete', followup: 'sodium.html#hydrogen', steps: [
+      { id: 'h_metal', name: 'Hydride formation', dft: 18.31, barrier: 20.29 },
+      { id: 'h2', name: 'H₂ release', dft: 9.07, barrier: 10.39 },
+    ] };
+  }
   const largest = route => {
     let best = null;
     route.steps.forEach((s, i) => {
@@ -738,10 +746,12 @@
     const data = DATA().metals && DATA().metals[metal];
     if (!data) return;
     const M = METALS[metal], color = M.color(), faint = '#c7cbd0';
-    const route = id => data.routes.find(r => r.id === id);
+    const routes = data.routes.map(r => displayRoute(metal, r));
+    const route = id => routes.find(r => r.id === id);
+    const bandEstimate = (id, s) => metal === 'na' && id === 'ap_ch2cn' && ['hf', 't4', 't7', 't8'].includes(s.id);
     const ringsOf = lane => data.rings.filter(r => r.lane === lane);
     const box = el('div', { class: 'chart map' }, root);
-    const f = frame(box, `All routes on ${M.name}(100)`, 'Two ACN layers, with every state reached from the one before it and the starting film at 0. Each route is labelled at its largest DFT barrier. Click any state or saddle to open its structure in 3D.');
+    const f = frame(box, `All routes on ${M.name}(100)`, 'Two ACN layers. Profiles show UMA energies relative to the starting film. Labels give the largest local DFT barrier on each route. Click a profile to explore the structures in 3D.');
     legendItem(f.legend, color, 'Determined barrier');
     legendItem(f.legend, null, 'Barrier not determined', 'dotted');
     legendItem(f.legend, faint, 'Chain state a ring closes from');
@@ -759,7 +769,7 @@
       }
       const r = route(id), seq = [{ key: 'S0', kind: 'S', label: 'starting film', E: 0 }];
       r.steps.forEach((s, i) => {
-        if (s.barrier != null) seq.push({ key: `T${i + 1}`, kind: 'TS', step: s, n: i + 1, label: `saddle ${i + 1}` });
+        if (s.barrier != null) seq.push({ key: `T${i + 1}`, kind: 'TS', step: s, n: i + 1, label: `${bandEstimate(id, s) ? 'band image' : 'saddle'} ${i + 1}` });
         const end = i === r.steps.length - 1 && r.status === 'complete';
         seq.push({ key: `S${i + 1}`, kind: 'S', E: s.E, n: i + 1, end, label: end ? r.product : `state ${i + 1}` });
       });
@@ -778,7 +788,7 @@
       const r = id.startsWith('ring:') ? null : route(id);
       if (entry.kind === 'TS') {
         const s = entry.step;
-        out.title = id.startsWith('ring:') ? `Ring closure, transition state` : `Transition state of step ${entry.n} of ${r.steps.length}`;
+        out.title = id.startsWith('ring:') ? 'Ring closure, transition state' : `${bandEstimate(id, s) ? 'Band estimate' : 'Transition state'} of step ${entry.n} of ${r.steps.length}`;
         out.info = [
           { cls: 'mol-big', text: s.dft != null ? `${f1(s.dft)} kcal/mol` : `${f1(s.barrier)} kcal/mol` },
           { text: s.dft != null ? `DFT barrier, with ${f1(s.barrier)} kcal/mol from UMA. Dashed lines mark the bonds that form or break in this step.` : 'UMA barrier. Dashed lines mark the bonds that form or break in this step.' },
@@ -863,6 +873,17 @@
           sv('line', { x1: x0, x2: x0 + lw - 6, y1: top + 6, y2: top + 6, stroke: id.startsWith('rings') ? faint : color, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, svg);
           label(svg, x0, top + 24, LANE_TITLE[id], 'lane-title');
           if (id.startsWith('rings')) drawRings(svg, id, x0, slotW, Y);
+          else if (route(id).followup) {
+            const r = route(id), x = x0 + (lw - 6) / 2, y = top + head + 10;
+            const a = sv('a', { href: r.followup, 'text-anchor': 'middle' }, svg);
+            sv('rect', { x: x0, y, width: lw - 6, height: 146, rx: 6, fill: 'var(--surface)', stroke: 'var(--rule)' }, a);
+            label(a, x, y + 20, 'DFT · kcal/mol', 'lbl-muted');
+            r.steps.forEach((s, i) => {
+              label(a, x, y + 44 + 42 * i, s.name, 'lbl small');
+              label(a, x, y + 61 + 42 * i, f2(s.dft), 'lbl-strong');
+            });
+            label(a, x, y + 131, 'Follow-up →', 'lbl-strong small', { style: 'fill:var(--accent)' });
+          }
           else drawPath(svg, id, x0, slotW, Y, x0 + lw);
           x0 += lw + gapLane;
         }
@@ -933,7 +954,7 @@
               { key: `${M.name} · ${LANE_TITLE[id]} · step ${entry.n}` },
               { value: s.dft != null ? `${f1(s.dft)} kcal/mol` : `${f1(s.barrier)} kcal/mol (UMA)` },
               { row: s.dft != null ? `DFT barrier; UMA ${f1(s.barrier)}` : 'UMA barrier', color },
-              { row: 'Click to view the transition state' },
+              { row: bandEstimate(id, s) ? 'Band estimate · click to view the image' : 'Click to view the transition state' },
             ]);
           }
         });
@@ -998,16 +1019,18 @@
     // a compact table under the map; each row opens the end of its route
     const t = el('table', { class: 'mini-table route-table' }, el('div', { class: 'route-table-wrap' }, root));
     const hr = el('tr', {}, el('thead', {}, t));
-    ['Route', 'Ends at', 'kcal/mol', 'Largest step (DFT)', ''].forEach((x, i) => el('th', { text: x, class: i >= 2 && i < 4 ? 'num' : '' }, hr));
+    ['Route', 'Ends at', 'UMA end (kcal/mol)', 'Largest DFT step (kcal/mol)', ''].forEach((x, i) => el('th', { text: x, class: i >= 2 && i < 4 ? 'num' : '' }, hr));
     const tb = el('tbody', {}, t);
-    for (const r of data.routes) {
+    for (const r of routes) {
       const tr = el('tr', {}, tb), big = largest(r), n = r.steps.length;
-      el('td', { class: 'name', text: LANE_TITLE[r.id] }, tr);
+      el('td', { class: 'name', text: r.followup ? r.steps.map(s => `${s.name} (${f2(s.dft)})`).join(' → ') : LANE_TITLE[r.id] }, tr);
       el('td', { text: r.status === 'complete' ? r.product : 'not connected', class: r.status === 'complete' ? '' : 'nc' }, tr);
-      el('td', { class: 'num', text: r.status === 'complete' ? f1(r.steps[n - 1].E) : '–' }, tr);
-      el('td', { class: 'num', text: big ? f1(big.v) : '–' }, tr);
+      el('td', { class: 'num', text: r.status === 'complete' && !r.followup ? f1(r.steps[n - 1].E) : '–' }, tr);
+      el('td', { class: 'num', text: big ? (r.followup ? f2 : f1)(big.v) : '–' }, tr);
       const td = el('td', { class: 'num' }, tr);
-      if (n) {
+      if (r.followup) {
+        el('a', { href: r.followup, text: 'Both steps →' }, td);
+      } else if (n) {
         const b = el('button', { class: 'linkish', type: 'button', text: 'View in 3D' }, td);
         b.addEventListener('click', () => open(r.id, sequence(r.id).length - 1));
       }
@@ -1018,7 +1041,7 @@
   function metalOverview(box) {
     const data = DATA().metals;
     if (!data) return;
-    const f = frame(box, 'Largest step along each route', 'DFT barrier of the hardest step on the way to each product, in kcal/mol. A lower value means that the product is easier to reach.');
+    const f = frame(box, 'Largest step along each route', 'Largest local DFT barrier in kcal/mol. Product populations also depend on intermediate energies and competing routes.');
     for (const k of Object.keys(METALS)) legendItem(f.legend, METALS[k].color(), METALS[k].name, 'dot');
     const ids = Object.keys(ROUTE_LABEL);
     responsive(f.plot, W => {
@@ -1040,7 +1063,7 @@
         label(svg, 0, y0 + 32, sub, 'lbl-muted');
         if (gi > 0) sv('line', { x1: 0, x2: W, y1: y0 - groupGap / 2 - 2, y2: y0 - groupGap / 2 - 2, stroke: '#eeeeea' }, svg);
         Object.keys(METALS).forEach((mk, mi) => {
-          const route = data[mk].routes.find(r => r.id === id);
+          const route = displayRoute(mk, data[mk].routes.find(r => r.id === id));
           const y = y0 + mi * rowH + 8;
           const c = METALS[mk].color();
           label(svg, left - 12, y + 4, METALS[mk].sym, 'lbl-muted', { 'text-anchor': 'end' });
@@ -1051,17 +1074,17 @@
           const big = largest(route);
           sv('line', { x1: x(0), x2: x(big.v), y1: y, y2: y, stroke: c, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.55 }, svg);
           const dot = sv('circle', { cx: x(big.v), cy: y, r: 5, fill: c, stroke: '#fff', 'stroke-width': 2 }, svg);
-          label(svg, x(big.v) + 10, y + 4, f1(big.v), 'lbl');
+          label(svg, x(big.v) + 10, y + 4, route.followup ? f2(big.v) : f1(big.v), 'lbl');
           const endE = route.steps[route.steps.length - 1].E;
           const hit = sv('rect', { class: 'hit', x: x(0), y: y - rowH / 2, width: Math.max(x(big.v) - x(0) + 40, 60), height: rowH }, svg);
           hover(box, f.tip, hit, () => [
             { key: `${METALS[mk].name} · ${name} ${sub}` },
-            { value: `${f1(big.v)} kcal/mol` },
+            { value: `${route.followup ? f2(big.v) : f1(big.v)} kcal/mol` },
             { row: big.s.dft != null ? `largest DFT step (UMA ${f1(big.s.barrier)})` : 'largest step (UMA)', color: c },
-            { row: `${route.steps.length} steps · product at ${f1(endE)} kcal/mol` },
-            { row: 'Click to view the product in 3D' },
+            { row: route.followup ? `H₂ release · ${f2(route.steps[1].dft)} kcal/mol` : `${route.steps.length} steps · product at ${f1(endE)} kcal/mol` },
+            { row: route.followup ? 'Open the sodium follow-up' : 'Click to view the product in 3D' },
           ], () => dot.setAttribute('r', 6.5), () => dot.setAttribute('r', 5));
-          const go = () => MAPS[mk] && MAPS[mk].openEnd(id);
+          const go = route.followup ? () => window.location.assign(route.followup) : () => MAPS[mk] && MAPS[mk].openEnd(id);
           hit.addEventListener('click', go);
           hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
         });
@@ -1181,7 +1204,7 @@
     const data = DATA().benchmark;
     if (!data) return;
     const rows = [...data.barriers].sort((a, b) => a.mae - b.mae);
-    const f = frame(box, 'Barrier error on 3,995 CHNO reactions', 'Mean absolute error of the reaction barrier against ωB97M-V/def2-TZVP, kcal/mol. Seventeen checkpoints.');
+    const f = frame(box, 'Barrier error on 3,713 CHNO reactions', 'Mean absolute error of the reaction barrier against ωB97M-V/def2-TZVP, kcal/mol. Seventeen checkpoints.');
     const accent = cssVar('--accent');
     responsive(f.plot, W => {
       const narrow = W < 560;
@@ -1476,6 +1499,16 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const menu = document.querySelector('.menu');
+    menu?.addEventListener('click', () => {
+      menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+    });
+    document.querySelector('.site-header').addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') {
+        menu.setAttribute('aria-expanded', 'false');
+        menu.focus();
+      }
+    });
     document.querySelectorAll('[data-tabs]').forEach(tabs);
     document.querySelectorAll('[data-metal-map]').forEach(metalMap);
     const charts = { 'metal-overview': metalOverview, isotopes: isotopeChart, 'bench-barriers': benchBarriers, 'bench-speed': benchSpeed, alcohols: alcoholChart, 'hp-path': hpPath };
